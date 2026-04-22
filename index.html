@@ -1,0 +1,1470 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Estancia Calchaquí & La Carpa</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;1,400&family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;1,300;1,400&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    :root {
+      --gold: #C9A84C;
+      --gold-faint: rgba(201, 168, 76, 0.25);
+      --ease: cubic-bezier(.77, 0, .18, 1);
+      --dur: 650ms;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+    }
+
+    /* ================================
+       SPLIT SCREEN
+    ================================ */
+    #split-screen {
+      position: fixed;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      z-index: 10;
+      transition: opacity 0.45s ease, visibility 0.45s ease;
+    }
+
+    #split-screen.hidden {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+
+    .split-panel {
+      flex: 1;
+      position: relative;
+      cursor: pointer;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: flex var(--dur) var(--ease);
+    }
+
+    #panel-estancia {
+      background-color: #1a0e06;
+      background-image:
+        repeating-linear-gradient(
+          45deg,
+          transparent,
+          transparent 28px,
+          rgba(201, 168, 76, 0.022) 28px,
+          rgba(201, 168, 76, 0.022) 29px
+        );
+    }
+
+    #panel-estancia::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: url('logo-estancia.png') center center / contain no-repeat;
+      opacity: 0.18;
+      transition: opacity 0.4s ease;
+      pointer-events: none;
+    }
+
+    #panel-estancia:hover::before {
+      opacity: 0.28;
+    }
+
+    #panel-carpa {
+      background-color: #060606;
+      background-image:
+        repeating-linear-gradient(
+          0deg,
+          transparent,
+          transparent 26px,
+          rgba(201, 168, 76, 0.032) 26px,
+          rgba(201, 168, 76, 0.032) 27px
+        );
+    }
+
+    #panel-carpa::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: url('logo-carpa.png') center center / contain no-repeat;
+      opacity: 0.18;
+      transition: opacity 0.4s ease;
+      pointer-events: none;
+    }
+
+    #panel-carpa:hover::before {
+      opacity: 0.28;
+    }
+
+    /* Gold divider between panels */
+    .split-divider {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      height: 1px;
+      background: linear-gradient(90deg, transparent 5%, #C9A84C 35%, #C9A84C 65%, transparent 95%);
+      z-index: 3;
+    }
+
+    /* Panel text content */
+    .panel-content {
+      text-align: center;
+      padding: 2rem;
+      user-select: none;
+    }
+
+    .panel-eyebrow {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 0.7rem;
+      letter-spacing: 0.3em;
+      text-transform: uppercase;
+      color: var(--gold);
+      opacity: 0.75;
+      margin-bottom: 1rem;
+    }
+
+    .panel-title {
+      font-family: 'Playfair Display', serif;
+      font-weight: 400;
+      line-height: 1.05;
+      color: #FDF0DC;
+      font-size: clamp(2.2rem, 5.5vw, 5rem);
+    }
+
+    #panel-carpa .panel-title {
+      color: #e4e4e4;
+    }
+
+    .panel-line {
+      width: 50px;
+      height: 1px;
+      background: var(--gold);
+      margin: 1rem auto;
+      transition: width 0.5s var(--ease);
+    }
+
+    .split-panel:hover .panel-line {
+      width: 90px;
+    }
+
+    .panel-tagline {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: clamp(0.65rem, 1.3vw, 0.8rem);
+      letter-spacing: 0.22em;
+      text-transform: uppercase;
+      color: var(--gold);
+      opacity: 0.8;
+    }
+
+    /* Explore label */
+    .panel-sub {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: clamp(0.6rem, 1.1vw, 0.72rem);
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: rgba(201, 168, 76, 0.5);
+      margin-top: 0.6rem;
+    }
+
+    .explore-label {
+      position: absolute;
+      bottom: 1.75rem;
+      left: 50%;
+      transform: translateX(-50%);
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 0.65rem;
+      letter-spacing: 0.35em;
+      text-transform: uppercase;
+      color: var(--gold);
+      opacity: 0;
+      transition: opacity 0.35s ease;
+      white-space: nowrap;
+      pointer-events: none;
+    }
+
+    .split-panel:hover .explore-label {
+      opacity: 1;
+    }
+
+    /* ================================
+       LANDINGS
+    ================================ */
+    .landing {
+      position: fixed;
+      inset: 0;
+      overflow-y: auto;
+      overflow-x: hidden;
+      z-index: 20;
+      pointer-events: none;
+      transition: transform var(--dur) var(--ease);
+      -webkit-overflow-scrolling: touch;
+    }
+
+    #landing-estancia {
+      background-color: #1a0e06;
+      transform: translateY(-100%);
+    }
+
+    #landing-carpa {
+      background-color: #060606;
+      transform: translateY(100%);
+    }
+
+    .landing.active,
+    #landing-estancia.active,
+    #landing-carpa.active {
+      transform: translateY(0);
+      pointer-events: all;
+    }
+
+    /* ================================
+       BACK BUTTON
+    ================================ */
+    #back-btn {
+      position: fixed;
+      top: 1.5rem;
+      left: 1.75rem;
+      z-index: 100;
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 0.65rem;
+      letter-spacing: 0.28em;
+      text-transform: uppercase;
+      color: var(--gold);
+      background: none;
+      border: none;
+      cursor: pointer;
+      padding: 0.4rem 0;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.35s ease 0.4s, color 0.2s ease;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    #back-btn::before {
+      content: '←';
+      font-size: 0.9rem;
+    }
+
+    #back-btn.visible {
+      opacity: 1;
+      pointer-events: all;
+    }
+
+    #back-btn:hover {
+      color: #FDF0DC;
+    }
+
+    /* ================================
+       LANDING HEADER
+    ================================ */
+    .landing-header {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      height: 64px;
+    }
+
+    .landing-header img {
+      height: 38px;
+      width: auto;
+      object-fit: contain;
+    }
+
+    #landing-estancia .landing-header {
+      background: rgba(26, 14, 6, 0.92);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid rgba(201, 168, 76, 0.15);
+    }
+
+    #landing-carpa .landing-header {
+      background: rgba(6, 6, 6, 0.92);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid rgba(201, 168, 76, 0.15);
+    }
+
+    /* Logo en el hero */
+    .hero-logo {
+      height: clamp(80px, 14vw, 130px);
+      width: auto;
+      object-fit: contain;
+      margin-bottom: 2rem;
+      opacity: 0.9;
+    }
+
+    /* ================================
+       HERO
+    ================================ */
+    .hero {
+      height: calc(100vh - 64px);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 2rem;
+      position: relative;
+    }
+
+    #hero-estancia {
+      background-color: #1a0e06;
+      background-image:
+        url('logo-estancia.png'),
+        repeating-linear-gradient(
+          45deg,
+          transparent,
+          transparent 28px,
+          rgba(201, 168, 76, 0.022) 28px,
+          rgba(201, 168, 76, 0.022) 29px
+        );
+      background-repeat: no-repeat, repeat;
+      background-position: center center, 0 0;
+      background-size: 55%, auto;
+      background-blend-mode: luminosity, normal;
+    }
+
+    #hero-carpa {
+      background-color: #060606;
+      background-image:
+        url('logo-carpa.png'),
+        repeating-linear-gradient(
+          0deg,
+          transparent,
+          transparent 26px,
+          rgba(201, 168, 76, 0.032) 26px,
+          rgba(201, 168, 76, 0.032) 27px
+        );
+      background-repeat: no-repeat, repeat;
+      background-position: center center, 0 0;
+      background-size: 45%, auto;
+      background-blend-mode: luminosity, normal;
+    }
+
+    .hero-eyebrow {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 0.7rem;
+      letter-spacing: 0.35em;
+      text-transform: uppercase;
+      color: var(--gold);
+      opacity: 0.8;
+      margin-bottom: 1.75rem;
+    }
+
+    .hero-title {
+      font-family: 'Playfair Display', serif;
+      font-weight: 400;
+      line-height: 1.0;
+      margin-bottom: 1.75rem;
+    }
+
+    #landing-estancia .hero-title {
+      font-size: clamp(3.5rem, 9vw, 8rem);
+      color: #FDF0DC;
+    }
+
+    #landing-carpa .hero-title {
+      font-size: clamp(3.5rem, 9vw, 8rem);
+      color: #e4e4e4;
+    }
+
+    .hero-divider {
+      width: 70px;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, #C9A84C, transparent);
+      margin: 0 auto 1.75rem;
+    }
+
+    .hero-tagline {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: clamp(0.7rem, 1.4vw, 0.82rem);
+      letter-spacing: 0.28em;
+      text-transform: uppercase;
+      color: var(--gold);
+      opacity: 0.85;
+    }
+
+    .hero-scroll {
+      position: absolute;
+      bottom: 2rem;
+      left: 50%;
+      transform: translateX(-50%);
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 0.62rem;
+      letter-spacing: 0.3em;
+      text-transform: uppercase;
+      color: rgba(201, 168, 76, 0.45);
+    }
+
+    /* ================================
+       SECTIONS
+    ================================ */
+    .section {
+      padding: 5.5rem 2rem;
+      max-width: 680px;
+      margin: 0 auto;
+    }
+
+    .section-separator {
+      max-width: 680px;
+      margin: 0 auto;
+      padding: 0 2rem;
+    }
+
+    .section-separator hr {
+      border: none;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, rgba(201, 168, 76, 0.25), transparent);
+    }
+
+    .section-label {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 0.65rem;
+      letter-spacing: 0.35em;
+      text-transform: uppercase;
+      color: var(--gold);
+      opacity: 0.75;
+      margin-bottom: 1.25rem;
+    }
+
+    .section-title {
+      font-family: 'Playfair Display', serif;
+      font-weight: 400;
+      font-size: clamp(1.75rem, 3.5vw, 2.6rem);
+      line-height: 1.2;
+      margin-bottom: 1.5rem;
+    }
+
+    #landing-estancia .section-title { color: #FDF0DC; }
+    #landing-carpa .section-title { color: #e4e4e4; }
+
+    .section-rule {
+      width: 45px;
+      height: 1px;
+      background: var(--gold);
+      margin-bottom: 2rem;
+    }
+
+    .section-text {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: clamp(1.05rem, 2vw, 1.2rem);
+      font-weight: 300;
+      line-height: 1.9;
+    }
+
+    #landing-estancia .section-text { color: rgba(253, 240, 220, 0.78); }
+    #landing-carpa .section-text { color: rgba(200, 200, 200, 0.78); }
+
+    /* ================================
+       FORM SECTION
+    ================================ */
+    .form-section {
+      padding: 5.5rem 2rem 9rem;
+      max-width: 680px;
+      margin: 0 auto;
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      column-gap: 2.5rem;
+    }
+
+    .form-field {
+      margin-bottom: 2.75rem;
+    }
+
+    .form-field.full {
+      grid-column: 1 / -1;
+    }
+
+    .form-field label {
+      display: block;
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 0.62rem;
+      letter-spacing: 0.28em;
+      text-transform: uppercase;
+      color: var(--gold);
+      opacity: 0.75;
+      margin-bottom: 0.55rem;
+    }
+
+    .form-field input,
+    .form-field select,
+    .form-field textarea {
+      width: 100%;
+      background: transparent;
+      border: none;
+      border-bottom: 1px solid rgba(201, 168, 76, 0.28);
+      padding: 0.45rem 0;
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 1.05rem;
+      font-weight: 300;
+      outline: none;
+      transition: border-color 0.3s ease;
+      -webkit-appearance: none;
+      appearance: none;
+      border-radius: 0;
+    }
+
+    #landing-estancia .form-field input,
+    #landing-estancia .form-field select,
+    #landing-estancia .form-field textarea { color: #FDF0DC; }
+
+    #landing-carpa .form-field input,
+    #landing-carpa .form-field select,
+    #landing-carpa .form-field textarea { color: #e4e4e4; }
+
+    .form-field input:focus,
+    .form-field select:focus,
+    .form-field textarea:focus {
+      border-bottom-color: var(--gold);
+    }
+
+    .form-field textarea {
+      resize: none;
+      height: 72px;
+    }
+
+    .form-field input::placeholder,
+    .form-field textarea::placeholder {
+      color: rgba(201, 168, 76, 0.25);
+      font-style: italic;
+    }
+
+    .form-field select {
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='9' height='5' viewBox='0 0 9 5'%3E%3Cpath d='M0 0l4.5 5L9 0z' fill='%23C9A84C' opacity='.6'/%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: right 2px center;
+      background-size: 9px;
+      padding-right: 1.25rem;
+      cursor: pointer;
+    }
+
+    .form-field select option {
+      background: #1a0e06;
+      color: #FDF0DC;
+    }
+
+    #landing-carpa .form-field select option {
+      background: #060606;
+      color: #e4e4e4;
+    }
+
+    /* Date input: remove native calendar icon in Webkit */
+    input[type="date"]::-webkit-calendar-picker-indicator {
+      filter: invert(0.7) sepia(1) saturate(2) hue-rotate(5deg);
+      opacity: 0.5;
+      cursor: pointer;
+    }
+
+    .submit-btn {
+      margin-top: 0.5rem;
+      background: transparent;
+      border: 1px solid rgba(201, 168, 76, 0.6);
+      color: var(--gold);
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 0.7rem;
+      letter-spacing: 0.32em;
+      text-transform: uppercase;
+      padding: 0.9rem 3rem;
+      cursor: pointer;
+      transition: background 0.35s ease, color 0.35s ease, border-color 0.35s ease;
+    }
+
+    .submit-btn:hover {
+      background: var(--gold);
+      border-color: var(--gold);
+    }
+
+    #landing-estancia .submit-btn:hover { color: #1a0e06; }
+    #landing-carpa .submit-btn:hover { color: #060606; }
+
+    .submit-btn:disabled {
+      opacity: 0.5;
+      cursor: default;
+    }
+
+    /* Form wrapper for fade transition */
+    .form-wrap {
+      transition: opacity 0.5s ease;
+    }
+
+    .form-wrap.fading {
+      opacity: 0;
+    }
+
+    /* Confirmation */
+    .form-confirm {
+      display: none;
+      text-align: center;
+      padding: 3rem 2rem;
+      border: 1px solid rgba(201, 168, 76, 0.18);
+      opacity: 0;
+      transition: opacity 0.55s ease;
+    }
+
+    .form-confirm.visible {
+      display: block;
+    }
+
+    .form-confirm.shown {
+      opacity: 1;
+    }
+
+    .confirm-title {
+      font-family: 'Playfair Display', serif;
+      font-weight: 400;
+      font-size: 1.9rem;
+      margin-bottom: 1.25rem;
+    }
+
+    #landing-estancia .confirm-title { color: #FDF0DC; }
+    #landing-carpa .confirm-title { color: #e4e4e4; }
+
+    .confirm-rule {
+      width: 35px;
+      height: 1px;
+      background: var(--gold);
+      margin: 0 auto 1.5rem;
+    }
+
+    .confirm-text {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 1.1rem;
+      font-weight: 300;
+      line-height: 1.85;
+    }
+
+    #landing-estancia .confirm-text { color: rgba(253, 240, 220, 0.75); }
+    #landing-carpa .confirm-text { color: rgba(200, 200, 200, 0.75); }
+
+    /* ================================
+       REVIEWS
+    ================================ */
+    .google-rating {
+      display: flex;
+      align-items: center;
+      gap: 1.25rem;
+      margin-bottom: 2.5rem;
+    }
+
+    .google-score {
+      font-family: 'Playfair Display', serif;
+      font-weight: 400;
+      font-size: 3rem;
+      line-height: 1;
+      color: var(--gold);
+    }
+
+    .google-meta {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 0.75rem;
+      letter-spacing: 0.15em;
+      line-height: 1.8;
+    }
+
+    #landing-estancia .google-meta { color: rgba(253, 240, 220, 0.55); }
+    #landing-carpa .google-meta { color: rgba(200, 200, 200, 0.55); }
+
+    .google-stars {
+      font-size: 0.75rem;
+      letter-spacing: 0.1em;
+      color: var(--gold);
+      display: block;
+      margin-bottom: 0.2rem;
+    }
+
+    .reviews-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0 2.5rem;
+    }
+
+    .review-card {
+      padding: 1.5rem 0;
+      border-top: 1px solid rgba(201, 168, 76, 0.12);
+    }
+
+    .review-stars {
+      font-size: 0.65rem;
+      letter-spacing: 0.1em;
+      color: var(--gold);
+      margin-bottom: 0.65rem;
+    }
+
+    .review-quote {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 1.05rem;
+      font-weight: 300;
+      font-style: italic;
+      line-height: 1.75;
+      margin-bottom: 0.75rem;
+    }
+
+    #landing-estancia .review-quote { color: rgba(253, 240, 220, 0.78); }
+    #landing-carpa .review-quote { color: rgba(200, 200, 200, 0.78); }
+
+    .review-author {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 0.62rem;
+      letter-spacing: 0.22em;
+      text-transform: uppercase;
+      color: var(--gold);
+      opacity: 0.6;
+    }
+
+    /* ================================
+       EVENTOS
+    ================================ */
+    .events-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 0;
+      margin-top: 0.5rem;
+    }
+
+    .event-card {
+      padding: 2rem 1.75rem;
+      border-left: 1px solid rgba(201, 168, 76, 0.12);
+      position: relative;
+    }
+
+    .event-card:first-child {
+      border-left: none;
+      padding-left: 0;
+    }
+
+    .event-day {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 0.62rem;
+      letter-spacing: 0.32em;
+      text-transform: uppercase;
+      color: var(--gold);
+      opacity: 0.8;
+      margin-bottom: 0.6rem;
+      display: block;
+    }
+
+    .event-name {
+      font-family: 'Playfair Display', serif;
+      font-weight: 400;
+      font-size: clamp(1rem, 2vw, 1.3rem);
+      line-height: 1.2;
+      margin-bottom: 0.65rem;
+    }
+
+    #landing-estancia .event-name { color: #FDF0DC; }
+    #landing-carpa .event-name { color: #e4e4e4; }
+
+    .event-desc {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 0.95rem;
+      font-weight: 300;
+      line-height: 1.7;
+    }
+
+    #landing-estancia .event-desc { color: rgba(253, 240, 220, 0.6); }
+    #landing-carpa .event-desc { color: rgba(200, 200, 200, 0.6); }
+
+    .event-tag {
+      display: inline-block;
+      margin-top: 0.85rem;
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 0.6rem;
+      letter-spacing: 0.25em;
+      text-transform: uppercase;
+      color: var(--gold);
+      border: 1px solid rgba(201, 168, 76, 0.3);
+      padding: 0.25rem 0.65rem;
+    }
+
+    /* ================================
+       TABS (Agenda / Cartelera)
+    ================================ */
+    .tab-nav {
+      display: flex;
+      gap: 2.5rem;
+      margin-bottom: 2.5rem;
+      border-bottom: 1px solid rgba(201, 168, 76, 0.12);
+    }
+
+    .tab-btn {
+      background: none;
+      border: none;
+      border-bottom: 1px solid transparent;
+      margin-bottom: -1px;
+      padding: 0 0 0.75rem;
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 0.68rem;
+      letter-spacing: 0.3em;
+      text-transform: uppercase;
+      cursor: pointer;
+      transition: color 0.25s ease, border-color 0.25s ease;
+      color: rgba(201, 168, 76, 0.4);
+    }
+
+    .tab-btn.active {
+      color: var(--gold);
+      border-bottom-color: var(--gold);
+    }
+
+    .tab-panel { display: none; }
+    .tab-panel.active { display: block; }
+
+    /* ================================
+       FLYERS
+    ================================ */
+    .flyers-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 1.25rem;
+    }
+
+    .flyer-card {
+      aspect-ratio: 3 / 4;
+      border: 1px dashed rgba(201, 168, 76, 0.25);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 0.5rem;
+      cursor: default;
+      transition: border-color 0.3s ease;
+      overflow: hidden;
+      position: relative;
+    }
+
+    .flyer-card img {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .flyer-card.empty:hover {
+      border-color: rgba(201, 168, 76, 0.5);
+    }
+
+    .flyer-placeholder {
+      font-size: 1.5rem;
+      color: rgba(201, 168, 76, 0.2);
+      line-height: 1;
+    }
+
+    .flyer-placeholder-label {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 0.6rem;
+      letter-spacing: 0.25em;
+      text-transform: uppercase;
+      color: rgba(201, 168, 76, 0.25);
+    }
+
+    /* ================================
+       INSTAGRAM
+    ================================ */
+    .ig-section {
+      padding: 4.5rem 2rem;
+      max-width: 680px;
+      margin: 0 auto;
+      text-align: center;
+    }
+
+    .ig-handle {
+      font-family: 'Playfair Display', serif;
+      font-weight: 400;
+      font-size: clamp(1.6rem, 4vw, 2.6rem);
+      margin-bottom: 0.85rem;
+    }
+
+    #landing-estancia .ig-handle { color: #FDF0DC; }
+    #landing-carpa .ig-handle { color: #e4e4e4; }
+
+    .ig-desc {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: clamp(1rem, 1.8vw, 1.1rem);
+      font-weight: 300;
+      line-height: 1.75;
+      margin-bottom: 2rem;
+    }
+
+    #landing-estancia .ig-desc { color: rgba(253, 240, 220, 0.6); }
+    #landing-carpa .ig-desc { color: rgba(200, 200, 200, 0.6); }
+
+    .ig-embed-wrap {
+      display: flex;
+      justify-content: center;
+      padding: 0.5rem 0 1rem;
+    }
+
+    .carta-wrap {
+      padding: 2rem 0;
+    }
+
+    .ig-btn {
+      display: inline-block;
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 0.68rem;
+      letter-spacing: 0.32em;
+      text-transform: uppercase;
+      color: var(--gold);
+      border: 1px solid rgba(201, 168, 76, 0.5);
+      padding: 0.9rem 2.5rem;
+      text-decoration: none;
+      transition: background 0.3s ease, color 0.3s ease, border-color 0.3s ease;
+    }
+
+    .ig-btn:hover {
+      background: var(--gold);
+      border-color: var(--gold);
+    }
+
+    #landing-estancia .ig-btn:hover { color: #1a0e06; }
+    #landing-carpa .ig-btn:hover { color: #060606; }
+
+    /* ================================
+       RESPONSIVE
+    ================================ */
+    @media (max-width: 580px) {
+      .form-grid { grid-template-columns: 1fr; }
+      .form-field.full { grid-column: 1; }
+      .section { padding: 4rem 1.5rem; }
+      .form-section { padding: 4rem 1.5rem 7rem; }
+      .ig-section { padding: 4rem 1.5rem; }
+      #back-btn { top: 1rem; left: 1.25rem; }
+      .events-grid { grid-template-columns: 1fr; }
+      .event-card { border-left: none; border-top: 1px solid rgba(201,168,76,0.12); padding: 1.5rem 0; }
+      .event-card:first-child { border-top: none; }
+      .reviews-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- Fixed back button -->
+<button id="back-btn">Volver</button>
+
+<!-- ================================
+     SPLIT SCREEN
+================================ -->
+<div id="split-screen">
+
+  <!-- Top: Estancia Calchaquí -->
+  <div class="split-panel" id="panel-estancia">
+    <div class="panel-content">
+      <p class="panel-eyebrow">Quilmes · Buenos Aires</p>
+      <h1 class="panel-title">Estancia<br>Calchaquí</h1>
+      <div class="panel-line"></div>
+      <p class="panel-sub">Restaurante · Bar · Eventos</p>
+    </div>
+    <span class="explore-label">Explorar</span>
+    <div class="split-divider"></div>
+  </div>
+
+  <!-- Bottom: La Carpa -->
+  <div class="split-panel" id="panel-carpa">
+    <div class="panel-content">
+      <p class="panel-eyebrow">Quilmes · Buenos Aires</p>
+      <h1 class="panel-title">La Carpa</h1>
+      <div class="panel-line"></div>
+      <p class="panel-sub">Restaurante · Bar · Eventos</p>
+    </div>
+    <span class="explore-label">Explorar</span>
+  </div>
+
+</div>
+
+
+<!-- ================================
+     LANDING: ESTANCIA CALCHAQUÍ
+================================ -->
+<div id="landing-estancia" class="landing">
+
+  <header class="landing-header">
+    <img src="logo-estancia.png" alt="Estancia Calchaquí">
+  </header>
+
+  <!-- Hero -->
+  <section class="hero" id="hero-estancia">
+    <span class="hero-scroll">Descubrir ↓</span>
+  </section>
+
+  <div class="section-separator"><hr></div>
+
+  <!-- El lugar -->
+  <section class="section">
+    <p class="section-label">El lugar</p>
+    <h3 class="section-title">Un clásico de Quilmes con historia propia</h3>
+    <div class="section-rule"></div>
+    <p class="section-text">
+      En Av. Calchaquí 1865, Quilmes Oeste, funciona desde hace más de 17 años uno de los restaurantes más queridos de la zona sur. Un predio enorme con historia: acá funcionó durante mucho tiempo el circo de Carlitos Balá. Hoy, ese mismo espacio vibra con el humo del asador, el aroma de las pastas caseras y el ruido cálido de mesas llenas.
+    </p>
+  </section>
+
+  <div class="section-separator"><hr></div>
+
+  <!-- La experiencia -->
+  <section class="section">
+    <p class="section-label">La experiencia</p>
+    <h3 class="section-title">Buffet libre, asador abierto y show en vivo</h3>
+    <div class="section-rule"></div>
+    <p class="section-text">
+      La propuesta es simple y generosa: buffet libre con entradas frías, ensaladas y fiambres; asador a la vista con chori, morcilla, bondiola, vacío, bife de chorizo, lechón, cordero y provoleta; pastas artesanales con salsas caseras; y postre incluido. Los viernes, cena con show en vivo. Los fines de semana, música y un ambiente que invita a quedarse. Capacidad para hasta 350 personas, ideal para cumpleaños, eventos y salidas en grupo.
+    </p>
+  </section>
+
+  <div class="section-separator"><hr></div>
+
+  <!-- Eventos -->
+  <section class="section">
+    <p class="section-label">Eventos</p>
+    <h3 class="section-title">La agenda de la semana</h3>
+    <div class="section-rule"></div>
+    <div class="tab-nav">
+      <button class="tab-btn active" data-tab="agenda-e">Agenda</button>
+      <button class="tab-btn" data-tab="cartelera-e">Cartelera</button>
+    </div>
+    <div class="tab-panel active" id="agenda-e">
+      <div class="events-grid">
+        <div class="event-card">
+          <span class="event-day">Lunes a Jueves</span>
+          <h4 class="event-name">Almuerzo & Cena</h4>
+          <p class="event-desc">Buffet libre con asador y pastas. Servicio al mediodía y a la noche en un ambiente familiar y distendido.</p>
+          <span class="event-tag">Tenedor libre</span>
+        </div>
+        <div class="event-card">
+          <span class="event-day">Viernes</span>
+          <h4 class="event-name">Cena Show</h4>
+          <p class="event-desc">Asador y pastas libres con espectáculo en vivo. Música, animación y la mejor mesa para cerrar la semana.</p>
+          <span class="event-tag">Show en vivo</span>
+        </div>
+        <div class="event-card">
+          <span class="event-day">Sábado & Domingo</span>
+          <h4 class="event-name">Fin de Semana</h4>
+          <p class="event-desc">Música en vivo, máxima capacidad y el ambiente más festivo. Ideal para cumpleaños y salidas en grupo grande.</p>
+          <span class="event-tag">Hasta 350 personas</span>
+        </div>
+      </div>
+    </div>
+    <div class="tab-panel" id="cartelera-e">
+      <div class="flyers-grid">
+        <div class="flyer-card empty"><span class="flyer-placeholder">+</span><span class="flyer-placeholder-label">Agregar flyer</span></div>
+        <div class="flyer-card empty"><span class="flyer-placeholder">+</span><span class="flyer-placeholder-label">Agregar flyer</span></div>
+        <div class="flyer-card empty"><span class="flyer-placeholder">+</span><span class="flyer-placeholder-label">Agregar flyer</span></div>
+      </div>
+    </div>
+  </section>
+
+  <div class="section-separator"><hr></div>
+
+  <!-- Reseñas -->
+  <section class="section">
+    <p class="section-label">Lo que dicen</p>
+    <h3 class="section-title">Más de 7.000 opiniones en Google</h3>
+    <div class="section-rule"></div>
+    <div class="google-rating">
+      <span class="google-score">4.3</span>
+      <div>
+        <span class="google-stars">★★★★★</span>
+        <p class="google-meta">7.837 reseñas verificadas<br>Google Maps · Quilmes Oeste</p>
+      </div>
+    </div>
+    <div class="reviews-grid">
+      <div class="review-card">
+        <div class="review-stars">★★★★★</div>
+        <p class="review-quote">"Familiar a full. Un lugar ideal para venir con toda la familia y disfrutar de verdad."</p>
+        <p class="review-author">Rosa R. · Google</p>
+      </div>
+      <div class="review-card">
+        <div class="review-stars">★★★★★</div>
+        <p class="review-quote">"¡Espectacular! La comida muy rica y a buen precio. El asador, impecable de principio a fin."</p>
+        <p class="review-author">Carlos W. · Google</p>
+      </div>
+      <div class="review-card">
+        <div class="review-stars">★★★★★</div>
+        <p class="review-quote">"¡Formidable! Las pastas caseras son lo mejor. Ya perdí la cuenta de las veces que volví."</p>
+        <p class="review-author">Pablo J. · Google</p>
+      </div>
+      <div class="review-card">
+        <div class="review-stars">★★★★☆</div>
+        <p class="review-quote">"Servicio rápido y organizado. El ambiente festivo y familiar lo hace único en toda la zona sur."</p>
+        <p class="review-author">Reseña verificada · Google</p>
+      </div>
+    </div>
+  </section>
+
+  <div class="section-separator"><hr></div>
+
+  <!-- Instagram -->
+  <section class="ig-section">
+    <p class="section-label">Seguinos</p>
+    <h3 class="ig-handle">@estanciacalchaqui</h3>
+    <p class="ig-desc">Novedades, shows en vivo, el asador del día<br>y la vida cotidiana del lugar más querido de Quilmes.</p>
+    <a href="https://www.instagram.com/estanciacalchaqui/" target="_blank" rel="noopener" class="ig-btn">Ver en Instagram</a>
+  </section>
+
+  <div class="section-separator"><hr></div>
+
+  <!-- Reserva -->
+  <section class="form-section">
+    <p class="section-label">Reservas</p>
+    <h3 class="section-title">Hacé tu reserva</h3>
+    <div class="section-rule"></div>
+
+    <div class="form-wrap" id="wrap-estancia">
+      <form id="form-estancia" novalidate>
+        <div class="form-grid">
+          <div class="form-field">
+            <label for="e-nombre">Nombre completo</label>
+            <input type="text" id="e-nombre" name="nombre" placeholder="Tu nombre" autocomplete="name">
+          </div>
+          <div class="form-field">
+            <label for="e-email">Email</label>
+            <input type="email" id="e-email" name="email" placeholder="tu@email.com" autocomplete="email">
+          </div>
+          <div class="form-field">
+            <label for="e-telefono">Teléfono</label>
+            <input type="tel" id="e-telefono" name="telefono" placeholder="+54 9 ...">
+          </div>
+          <div class="form-field">
+            <label for="e-fecha">Fecha</label>
+            <input type="date" id="e-fecha" name="fecha">
+          </div>
+          <div class="form-field">
+            <label for="e-turno">Turno</label>
+            <select id="e-turno" name="turno">
+              <option value="" disabled selected>Seleccionar</option>
+              <option>Mediodía</option>
+              <option>Noche</option>
+              <option>Viernes — Cena show</option>
+            </select>
+          </div>
+          <div class="form-field">
+            <label for="e-personas">Cantidad de personas</label>
+            <select id="e-personas" name="personas">
+              <option value="" disabled selected>Seleccionar</option>
+              <option>1–2</option>
+              <option>3–4</option>
+              <option>5–8</option>
+              <option>Grupo +8</option>
+            </select>
+          </div>
+          <div class="form-field full">
+            <label for="e-mensaje">Mensaje (opcional)</label>
+            <textarea id="e-mensaje" name="mensaje" placeholder="Contanos algo sobre tu visita…"></textarea>
+          </div>
+        </div>
+        <button type="submit" class="submit-btn">Solicitar reserva</button>
+      </form>
+    </div>
+
+    <div class="form-confirm" id="confirm-estancia">
+      <p class="confirm-title">Gracias por escribirnos</p>
+      <div class="confirm-rule"></div>
+      <p class="confirm-text">Tu solicitud fue recibida con mucho gusto.<br>Nos comunicaremos dentro de las próximas 24 horas para confirmar tu estadía en la estancia.</p>
+    </div>
+  </section>
+
+</div>
+
+
+<!-- ================================
+     LANDING: LA CARPA
+================================ -->
+<div id="landing-carpa" class="landing">
+
+  <header class="landing-header">
+    <img src="logo-carpa.png" alt="La Carpa de Estancia">
+  </header>
+
+  <!-- Hero -->
+  <section class="hero" id="hero-carpa">
+    <span class="hero-scroll">Descubrir ↓</span>
+  </section>
+
+  <div class="section-separator"><hr></div>
+
+  <!-- El lugar -->
+  <section class="section">
+    <p class="section-label">El lugar</p>
+    <h3 class="section-title">El espacio, la historia, el ambiente</h3>
+    <div class="section-rule"></div>
+    <p class="section-text">
+      La Carpa nació en el mismo predio que Estancia Calchaquí, en Quilmes Oeste — donde durante años funcionó el circo de Carlitos Balá. Ese legado de espectáculo y reunión sigue vivo: hoy La Carpa es el espacio de bar y eventos del complejo, con una propuesta nocturna pensada para celebrar, compartir y disfrutar en un ambiente distinto al del restaurante.
+    </p>
+  </section>
+
+  <div class="section-separator"><hr></div>
+
+  <!-- La experiencia -->
+  <section class="section">
+    <p class="section-label">La experiencia</p>
+    <h3 class="section-title">Bar, shows y eventos privados</h3>
+    <div class="section-rule"></div>
+    <p class="section-text">
+      Una barra con tragos, vinos y cerveza, shows en vivo y un espacio que se adapta a cualquier celebración. La Carpa recibe cumpleaños, despedidas, eventos corporativos y noches de grupo donde el ambiente lo hace todo. Si buscás algo más que una cena — un lugar para quedarte, bailar o festejar — este es el espacio.
+    </p>
+  </section>
+
+  <div class="section-separator"><hr></div>
+
+  <!-- Eventos -->
+  <section class="section">
+    <p class="section-label">Eventos</p>
+    <h3 class="section-title">Noches con propósito</h3>
+    <div class="section-rule"></div>
+    <div class="tab-nav">
+      <button class="tab-btn active" data-tab="agenda-c">Agenda</button>
+      <button class="tab-btn" data-tab="cartelera-c">Cartelera</button>
+      <button class="tab-btn" data-tab="carta-c">Carta</button>
+    </div>
+    <div class="tab-panel active" id="agenda-c">
+      <div class="events-grid">
+        <div class="event-card">
+          <span class="event-day">Noches de show</span>
+          <h4 class="event-name">Shows en Vivo</h4>
+          <p class="event-desc">Música en vivo, DJ y artistas invitados en un espacio íntimo pensado para disfrutar la noche sin apuros.</p>
+          <span class="event-tag">Agenda semanal</span>
+        </div>
+        <div class="event-card">
+          <span class="event-day">Todo el año</span>
+          <h4 class="event-name">Eventos Privados</h4>
+          <p class="event-desc">Cumpleaños, despedidas, casamientos y corporativos. El espacio se adapta con barra propia y ambientación.</p>
+          <span class="event-tag">Consultar disponibilidad</span>
+        </div>
+        <div class="event-card">
+          <span class="event-day">A confirmar</span>
+          <h4 class="event-name">Noches Temáticas</h4>
+          <p class="event-desc">Veladas especiales, noches de folklore, rock y géneros populares. Seguí el Instagram para no perderte ninguna fecha.</p>
+          <span class="event-tag">Ver Instagram</span>
+        </div>
+      </div>
+    </div>
+    <div class="tab-panel" id="cartelera-c">
+      <div class="ig-embed-wrap">
+        <blockquote class="instagram-media"
+          data-instgrm-permalink="https://www.instagram.com/p/DWHrCnUEU9p/"
+          data-instgrm-version="14"
+          style="background:#060606; border:1px solid rgba(201,168,76,0.2); border-radius:0; margin:0 auto; max-width:480px; width:100%;">
+        </blockquote>
+      </div>
+    </div>
+    <div class="tab-panel" id="carta-c">
+      <div class="carta-wrap">
+        <p class="section-text" style="margin-bottom:2rem;">Explorá nuestra carta completa — tragos, picadas, platos y más.</p>
+        <a href="https://www.canva.com/design/DAG4obDwnrA/McWxI1swjZT0q5tcDJmGdQ/view" target="_blank" rel="noopener" class="ig-btn">Ver carta completa</a>
+      </div>
+    </div>
+  </section>
+
+  <div class="section-separator"><hr></div>
+
+  <!-- Instagram -->
+  <section class="ig-section">
+    <p class="section-label">Seguinos</p>
+    <h3 class="ig-handle">@lacarpa_deestancia</h3>
+    <p class="ig-desc">Shows, eventos privados y las noches<br>más memorables del sur del conurbano.</p>
+    <a href="https://www.instagram.com/lacarpa_deestancia/" target="_blank" rel="noopener" class="ig-btn">Ver en Instagram</a>
+  </section>
+
+  <div class="section-separator"><hr></div>
+
+  <!-- Reserva -->
+  <section class="form-section">
+    <p class="section-label">Reservas</p>
+    <h3 class="section-title">Reservá tu mesa</h3>
+    <div class="section-rule"></div>
+
+    <div class="form-wrap" id="wrap-carpa">
+      <form id="form-carpa" novalidate>
+        <div class="form-grid">
+          <div class="form-field">
+            <label for="c-nombre">Nombre completo</label>
+            <input type="text" id="c-nombre" name="nombre" placeholder="Tu nombre" autocomplete="name">
+          </div>
+          <div class="form-field">
+            <label for="c-email">Email</label>
+            <input type="email" id="c-email" name="email" placeholder="tu@email.com" autocomplete="email">
+          </div>
+          <div class="form-field">
+            <label for="c-telefono">Teléfono</label>
+            <input type="tel" id="c-telefono" name="telefono" placeholder="+54 9 ...">
+          </div>
+          <div class="form-field">
+            <label for="c-fecha">Fecha</label>
+            <input type="date" id="c-fecha" name="fecha">
+          </div>
+          <div class="form-field">
+            <label for="c-turno">Turno</label>
+            <select id="c-turno" name="turno">
+              <option value="" disabled selected>Seleccionar</option>
+              <option>Primera vuelta — 20hs</option>
+              <option>Segunda vuelta — 22hs</option>
+              <option>Evento privado</option>
+            </select>
+          </div>
+          <div class="form-field">
+            <label for="c-comensales">Cantidad de comensales</label>
+            <select id="c-comensales" name="comensales">
+              <option value="" disabled selected>Seleccionar</option>
+              <option>1–2</option>
+              <option>3–4</option>
+              <option>5–6</option>
+              <option>Grupo +6</option>
+            </select>
+          </div>
+          <div class="form-field full">
+            <label for="c-ocasion">Ocasión especial</label>
+            <textarea id="c-ocasion" name="ocasion" placeholder="¿Hay algo que deba saber para hacer la velada perfecta?"></textarea>
+          </div>
+        </div>
+        <button type="submit" class="submit-btn">Reservar mesa</button>
+      </form>
+    </div>
+
+    <div class="form-confirm" id="confirm-carpa">
+      <p class="confirm-title">Reserva recibida</p>
+      <div class="confirm-rule"></div>
+      <p class="confirm-text">Confirmamos tu solicitud en breve.<br>Te esperamos para una noche inolvidable en La Carpa.</p>
+    </div>
+  </section>
+
+</div>
+
+
+<script>
+  (function () {
+    const splitScreen    = document.getElementById('split-screen');
+    const panelEstancia  = document.getElementById('panel-estancia');
+    const panelCarpa     = document.getElementById('panel-carpa');
+    const landingEstancia = document.getElementById('landing-estancia');
+    const landingCarpa   = document.getElementById('landing-carpa');
+    const backBtn        = document.getElementById('back-btn');
+
+    let activeLanding = null;
+
+    // ── Hover: expand / contract ──────────────────────────────────
+    function setFlex(a, b) {
+      panelEstancia.style.flex = a;
+      panelCarpa.style.flex    = b;
+    }
+
+    panelEstancia.addEventListener('mouseenter', () => setFlex('1.5', '1'));
+    panelEstancia.addEventListener('mouseleave', () => setFlex('1', '1'));
+    panelCarpa.addEventListener('mouseenter',    () => setFlex('1', '1.5'));
+    panelCarpa.addEventListener('mouseleave',    () => setFlex('1', '1'));
+
+    // ── Navigate to landing ───────────────────────────────────────
+    function openLanding(which) {
+      activeLanding = which;
+      const landing = which === 'estancia' ? landingEstancia : landingCarpa;
+
+      splitScreen.classList.add('hidden');
+      landing.scrollTop = 0;
+      landing.classList.add('active');
+      backBtn.classList.add('visible');
+    }
+
+    // ── Navigate back ─────────────────────────────────────────────
+    function closeLanding() {
+      if (!activeLanding) return;
+
+      const landing = activeLanding === 'estancia' ? landingEstancia : landingCarpa;
+      backBtn.classList.remove('visible');
+      landing.classList.remove('active');
+
+      // Wait for slide-out to finish, then restore split screen
+      setTimeout(() => {
+        splitScreen.classList.remove('hidden');
+        setFlex('1', '1');
+        activeLanding = null;
+      }, 680);
+    }
+
+    panelEstancia.addEventListener('click', () => openLanding('estancia'));
+    panelCarpa.addEventListener('click',    () => openLanding('carpa'));
+    backBtn.addEventListener('click', closeLanding);
+
+    // ── Form submission simulation ────────────────────────────────
+    function bindForm(formId, wrapId, confirmId) {
+      const form    = document.getElementById(formId);
+      const wrap    = document.getElementById(wrapId);
+      const confirm = document.getElementById(confirmId);
+      const btn     = form.querySelector('.submit-btn');
+
+      form.addEventListener('submit', function (e) {
+        e.preventDefault();
+
+        btn.textContent = '…';
+        btn.disabled = true;
+
+        // Simulate network delay
+        setTimeout(function () {
+          wrap.classList.add('fading');
+
+          setTimeout(function () {
+            wrap.style.display = 'none';
+            confirm.classList.add('visible');
+
+            // Double rAF ensures transition fires after display change
+            requestAnimationFrame(function () {
+              requestAnimationFrame(function () {
+                confirm.classList.add('shown');
+              });
+            });
+          }, 500);
+        }, 900);
+      });
+    }
+
+    bindForm('form-estancia', 'wrap-estancia', 'confirm-estancia');
+    bindForm('form-carpa',    'wrap-carpa',    'confirm-carpa');
+
+    // ── Tabs ──────────────────────────────────────────────────────
+    document.querySelectorAll('.tab-btn').forEach(function(btn) {
+      btn.addEventListener('click', function() {
+        const targetId = btn.dataset.tab;
+        const section  = btn.closest('.section');
+        section.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+        section.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+        btn.classList.add('active');
+        document.getElementById(targetId).classList.add('active');
+      });
+    });
+  })();
+</script>
+
+<script>
+  // Carga el embed de Instagram solo cuando se abre la pestaña Cartelera
+  document.addEventListener('click', function(e) {
+    if (e.target.dataset && e.target.dataset.tab === 'cartelera-c') {
+      if (!window.instgrm) {
+        var s = document.createElement('script');
+        s.src = 'https://www.instagram.com/embed.js';
+        s.async = true;
+        document.body.appendChild(s);
+      } else {
+        window.instgrm.Embeds.process();
+      }
+    }
+  });
+</script>
+</body>
+</html>
